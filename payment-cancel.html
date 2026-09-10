@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+  PayPal cancel bounce page. Companion to payment-success.html — see the note
+  in that file for why these exist.
+
+  Deliberately does NOT say anything went wrong. A buyer who backs out of
+  PayPal has not hit an error, they changed their mind, and the offer is still
+  open. Telling them "payment failed" would invent a problem and cost a sale.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment Cancelled — Spinner Rack</title>
+  <meta http-equiv="refresh" content="1;url=spinnerrack://paypal/cancel">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #0A0A0A; color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center; padding: 24px;
+    }
+    .wrap { max-width: 420px; }
+    .mark { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #FFD700; margin-bottom: 28px; }
+    .icon {
+      width: 64px; height: 64px; margin: 0 auto 20px;
+      border-radius: 50%; background: rgba(245,158,11,0.12);
+      border: 2px solid #F59E0B;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; color: #F59E0B; line-height: 1;
+    }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { font-size: 15px; line-height: 1.55; color: #9A9AA5; margin: 0 0 22px; }
+    a.btn {
+      display: inline-block; padding: 14px 26px; border-radius: 14px;
+      background: #FFD700; color: #0A0A0A; font-weight: 700;
+      text-decoration: none; font-size: 15px;
+    }
+    .note { font-size: 12px; color: #555566; margin-top: 22px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark">SPINNER RACK</div>
+    <div class="icon">&#8592;</div>
+    <h1>No payment made</h1>
+    <p>You left PayPal without completing the payment. Nothing was charged.</p>
+    <a class="btn" href="spinnerrack://paypal/cancel">Back to Spinner Rack</a>
+    <p class="note">The listing is still available and your offer is unchanged.</p>
+  </div>
+  <script>
+    window.location.replace('spinnerrack://paypal/cancel');
+  </script>
+</body>
+</html>

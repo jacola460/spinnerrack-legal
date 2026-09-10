@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!--
+  PayPal return bounce page.
+
+  WHY THIS FILE EXISTS.
+
+  paypal-checkout set return_url to https://spinnerrack.app/payment/success.
+  That domain has never been registered -- the real one is spinnerrack.io -- so
+  after a buyer approved a payment, PayPal redirected them to a DNS failure and
+  Safari showed "the server can't be found". The payment had succeeded. The
+  buyer was looking at an error page.
+
+  Worse, the app's deep-link listener in app/chat/[id].tsx never fired, because
+  the URL never loaded and no Universal Link association exists for a domain
+  that does not exist. So capture fell to the 8-second reconcile loop, which is
+  the "white screen for a minute" that made a working payment look broken.
+
+  This page is the hop that was missing: a real HTTPS URL PayPal will accept,
+  which immediately hands control back to the app via its custom scheme.
+  openAuthSessionAsync intercepts spinnerrack:// before this page paints, so in
+  the normal case nobody ever sees it. Everything below is the fallback for
+  when they do -- desktop browser, app not installed, JS disabled.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment Approved — Spinner Rack</title>
+
+  <!-- Fallback for JS-disabled browsers. Fires a second after load so the
+       script below wins under normal conditions. -->
+  <meta http-equiv="refresh" content="1;url=spinnerrack://paypal/return">
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #0A0A0A; color: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center; padding: 24px;
+    }
+    .wrap { max-width: 420px; }
+    .mark { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #FFD700; margin-bottom: 28px; }
+    .tick {
+      width: 64px; height: 64px; margin: 0 auto 20px;
+      border-radius: 50%; background: rgba(16,185,129,0.12);
+      border: 2px solid #10B981;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; color: #10B981; line-height: 1;
+    }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { font-size: 15px; line-height: 1.55; color: #9A9AA5; margin: 0 0 22px; }
+    a.btn {
+      display: inline-block; padding: 14px 26px; border-radius: 14px;
+      background: #FFD700; color: #0A0A0A; font-weight: 700;
+      text-decoration: none; font-size: 15px;
+    }
+    .note { font-size: 12px; color: #555566; margin-top: 22px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="mark">SPINNER RACK</div>
+    <div class="tick">&#10003;</div>
+    <h1>Payment approved</h1>
+    <p>Taking you back to Spinner Rack to finish up&hellip;</p>
+    <a class="btn" href="spinnerrack://paypal/return">Return to Spinner Rack</a>
+    <p class="note">
+      Your payment went through. If this page stays open, reopen Spinner Rack
+      and the order will already be marked paid.
+    </p>
+  </div>
+
+  <script>
+    // Immediate hand-off. location.replace keeps this page out of the history
+    // stack, so the back gesture does not drop the buyer here again.
+    window.location.replace('spinnerrack://paypal/return');
+  </script>
+</body>
+</html>
